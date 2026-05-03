@@ -1,0 +1,126 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+
+model User {
+  id       Int    @id @default(autoincrement())
+  name     String
+  email    String @unique
+  password String
+  role     Role   @default(USER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  refreshTokens RefreshToken[]
+  polls Poll[] @relation("UserPolls")
+  votes Vote[]
+
+  @@map("user")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+model RefreshToken {
+  id        Int      @id @default(autoincrement())
+  token     String   @unique
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("refreshtoken")
+}
+
+model Permission {
+  id   Int    @id @default(autoincrement())
+  name String @unique
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  rolePermissions RolePermission[] // 👈 obrigatório
+
+  @@map("permission")
+}
+
+model RolePermission {
+  id           Int @id @default(autoincrement())
+  role         Role
+  permissionId Int
+  permission   Permission @relation(fields: [permissionId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([role, permissionId]) // 👈 AQUI
+  @@map("rolepermission")
+}
+
+model Gira {
+  id          Int      @id @default(autoincrement())
+  title       String   @db.VarChar(191)
+  description String   @db.VarChar(191)
+  imageGira   String   @db.VarChar(191)
+  dateGira    DateTime @db.DateTime(3)
+  isPublic    Boolean
+  confirmGira Boolean
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+ 
+  @@index([dateGira])
+  @@map("gira")
+}
+
+
+model Poll {
+  id Int @id @default(autoincrement())
+  question String @db.VarChar(255)
+  description String? @db.Text
+  createdBy Int
+  creator User @relation("UserPolls", fields: [createdBy], references: [id], onDelete: Cascade)
+  endsAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  options Option[]
+  votes Vote[]
+  @@map("poll")
+}
+
+model Option {
+  id Int @id @default(autoincrement())
+  text String @db.VarChar(191)
+  pollId Int
+  poll Poll @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  votes Vote[]
+  @@map("option")
+}
+
+model Vote {
+  id Int @id @default(autoincrement())
+  pollId Int
+  poll Poll @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  optionId Int
+  option Option @relation(fields: [optionId], references: [id], onDelete: Cascade)
+  userId Int
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  @@unique([pollId, userId])
+  @@map("vote")
+}

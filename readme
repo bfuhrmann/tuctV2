@@ -1,0 +1,42 @@
+## 🚀Configurações da api
+- Versão Nodejs 22.18.0
+- Versão Prisma 5.22.0
+
+## 📦Criar o projeto
+- mkdir tuctV2
+- cd api-prisma
+- npm init -y
+
+## 📦Instalar dependências
+
+- npm install prisma@5.22.0 --save-dev
+- npm install @prisma/client@5.22.0
+- npm install express cors dotenv
+- npm install -D typescript ts-node-dev @types/node @types/express
+
+## ⚙️Criar TypeScript
+
+- npx tsc --init
+
+## 🛠️ Ajustar tsconfig.json
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "commonjs",
+    "rootDir": "./src",
+    "outDir": "./dist",
+    "esModuleInterop": true,
+    "strict": true
+  }
+}
+
+## 🧠Inicializar Prisma
+
+- npx prisma init
+
+
+npx prisma generate
+
+fuhr6080_newtuct
+
+	zaxscdvf123
